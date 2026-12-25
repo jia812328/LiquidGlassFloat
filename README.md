@@ -6,6 +6,19 @@
 
 ---
 
+## 效果
+
+| 外观页 · 底部横栏导航 | 外观页 · 侧边竖栏导航 |
+|---|---|
+| ![底部横栏导航](docs/screenshots/01-bottom-tab.webp) | ![侧边竖栏导航](docs/screenshots/02-side-rail.webp) |
+
+> 实机截屏（横屏）：顶部是常驻灵动岛胶囊（头像 / 状态文字 / 波浪动画 / 收起箭头），中间是液态玻璃设置面板，底部或侧边为液态玻璃 Tab 导航。面板背后是系统级高斯模糊，不是截图磨砂。
+
+## 下载
+
+- **完整源码包**（已含第三方源码、字体与头像头文件，离线可直接编译）：到 [Releases](https://github.com/jia812328/LiquidGlassFloat/releases) 下载 `LiquidGlassFloat-v6.0-full-source.zip`
+- **仓库源码**：`git clone https://github.com/jia812328/LiquidGlassFloat.git`，再按下方「快速开始」拉取依赖
+
 ## 特性
 
 | 模块 | 说明 |
@@ -17,10 +30,6 @@
 | **导航与设置** | 四页 TabStrip（首页 / 外观 / 调节 / 其他）；浅色、深色主题；4 套主题色；阻尼、圆角、玻璃浓度、模糊半径、帧率显示等都可实时调，写入 `/data/local/tmp/lg_tpl_cfg.ini` 持久化 |
 | **交互细节** | 二阶弹簧动画、防触摸穿透（穿透录制模式）、触摸点拦截（不把点击透传给下层 App）、防录屏（`eSkipScreenshot`）、横竖屏自适应、左上角三点长按 0.3s 拖动 |
 | **一键 APK** | 极简原生 APK：开启 / 关闭悬浮窗；覆盖安装（`MY_PACKAGE_REPLACED`）自动杀掉旧进程并换成新版 ELF，不会出现两个窗口 |
-
-## 效果
-
-> 截图请放到 `docs/screenshots/` 并在下方引用（本仓库不内嵌他人图片素材）。
 
 ## 目录结构
 
@@ -41,6 +50,7 @@ LiquidGlassFloat/
 │           ├── Android_Graphics/ # OpenGL ES 3.0 后端
 │           ├── ImGui/            # Dear ImGui（+ Android/GLES3 适配）
 │           └── ytbl/             # LiquidGlass-Cpp 液态玻璃组件库
+├── docs/screenshots/             # 实机示例截图
 └── android/                      # Java 侧：极简 APK 启动器
     ├── build_apk.sh              # aapt2 + d8 + apksigner 打包
     └── app/src/main/             # Manifest / MainActivity / Bin / UpdateReceiver / res
@@ -133,7 +143,7 @@ bash android/build_apk.sh
 | stb_image v2.28 | nothings/stb | Public Domain / MIT |
 
 本项目自有代码以 **MIT** 协议开源，详见 [LICENSE](LICENSE)；第三方声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
-字体与头像图片**不随仓库分发**，请自备拥有合法授权的素材。
+仓库不随源码分发字体与头像图片，请自备拥有合法授权的素材；Releases 里的完整源码包已附原始工程使用的字体/头像头文件，仅供学习交流。
 
 ## 免责声明
 
