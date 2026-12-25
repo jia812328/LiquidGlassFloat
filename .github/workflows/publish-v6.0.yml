@@ -1,0 +1,64 @@
+name: publish-v6.0
+
+on:
+  push:
+    paths:
+      - .github/workflows/publish-v6.0.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Fetch example screenshots
+        run: |
+          set -euo pipefail
+          mkdir -p docs/screenshots
+          curl -fsSL --retry 3 -o docs/screenshots/01-bottom-tab.webp "https://aka.doubaocdn.com/s/gXxGgWU4KV"
+          curl -fsSL --retry 3 -o docs/screenshots/02-side-rail.webp "https://aka.doubaocdn.com/s/kfswVyl5Y4"
+          ls -la docs/screenshots
+
+      - name: Commit screenshots
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots
+          if ! git diff --cached --quiet; then
+            git commit -m "docs: 添加示例截图（外观页 · 底部横栏 / 侧边竖栏）"
+            git push
+          fi
+
+      - name: Fetch full source archive
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o "LiquidGlassFloat-v6.0-full-source.zip" "https://aka.doubaocdn.com/s/oRZgoQyWh6"
+          sha256sum "LiquidGlassFloat-v6.0-full-source.zip" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cat > release-notes.md <<'EOF'
+          ## LiquidGlassFloat v6.0
+
+          基于 Dear ImGui + OpenGL ES 3.0 的 Android Root 液态玻璃悬浮窗，纯 C++ 实现（native ELF + 极简 APK 启动器）。
+
+          ### 资产
+          - `LiquidGlassFloat-v6.0-full-source.zip`：整理后的完整源码（已含 Dear ImGui、LiquidGlass-Cpp 等第三方源码以及字体/头像头文件，离线可直接 `bash native/build.sh` + `bash android/build_apk.sh`）
+          - `SHA256SUMS.txt`：校验值
+
+          ### 说明
+          - 运行需要 Root（Android 7.0+ / arm64-v8a）
+          - 仓库内源码不含字体、头像与第三方源码：克隆后先执行 `python3 native/fetch_deps.py`，再按需 `python3 native/gen_assets.py`
+          - 包内字体/头像素材来自原工程，仅供学习交流
+          EOF
+          gh release create v6.0 --title "v6.0 · LiquidGlassFloat 完整源码" --notes-file release-notes.md --latest "LiquidGlassFloat-v6.0-full-source.zip#LiquidGlassFloat v6.0 完整源码（离线可编译）" SHA256SUMS.txt
