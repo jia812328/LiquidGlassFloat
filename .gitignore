@@ -1,0 +1,38 @@
+# ---- 由 fetch_deps.py 拉取的第三方源码（不入库）----
+native/jni/include/ImGui/
+native/jni/include/stb_image/
+native/jni/include/native_surface/ANativeWindowCreator.h
+native/jni/include/Android_touch/Utils.h
+native/jni/include/Android_touch/VectorStruct.h
+native/jni/include/Android_touch/spinlock.h
+native/jni/src/ImGui/*
+!native/jni/src/ImGui/AndroidImgui.cpp
+native/jni/src/ytbl/
+
+# ---- 由 gen_assets.py 生成的素材头（不入库）----
+native/jni/include/fonts/font_data.h
+native/jni/include/picture/avatar.h
+native/assets/fonts/
+native/assets/avatar.*
+
+# ---- 编译产物 ----
+native/obj/
+native/libs/
+native/jni/obj/
+android/app/src/main/assets/liquidglass_float
+android/LiquidGlassFloat.apk
+android/app/src/main/assets/imgui-test.sh
+*.o
+*.apk
+*.apk.idsig
+
+# ---- 签名（首次打包自动生成，建议本地保管）----
+android/tools/debug.keystore
+
+# ---- 系统垃圾 ----
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+.idea/
+.vscode/
