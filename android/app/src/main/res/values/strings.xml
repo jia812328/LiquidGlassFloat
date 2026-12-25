@@ -7,4 +7,5 @@
     <string name="closed">已关闭原模板悬浮窗</string>
     <string name="no_root">需要 Root 权限，请在授权弹窗中允许</string>
     <string name="not_running">未在运行 / 需要 Root</string>
+    <string name="copy_failed">二进制复制失败</string>
 </resources>
