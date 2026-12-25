@@ -1,0 +1,311 @@
+--- a/include/native_surface/ANativeWindowCreator.h
++++ b/include/native_surface/ANativeWindowCreator.h
+@@ -3,7 +3,7 @@
+  *
+  * Copyright (c) 2023 AFan4724
+  * Project: https://github.com/AFan4724/AndroidSurfaceImgui-Enhanced
+- *
++ * 
+  * Permission is hereby granted, free of charge, to any person obtaining a copy
+  * of this software and associated documentation files (the "Software"), to deal
+  * in the Software without restriction, including without limitation the rights
+@@ -109,6 +109,19 @@
+     }
+ 
+ namespace android {
++    struct BlurRegion {
++        uint32_t blurRadius = 0;
++        float cornerRadiusTL = 0.0f;
++        float cornerRadiusTR = 0.0f;
++        float cornerRadiusBL = 0.0f;
++        float cornerRadiusBR = 0.0f;
++        int32_t alpha = 0xFF;
++        int32_t left = 0;
++        int32_t top = 0;
++        int32_t right = 0;
++        int32_t bottom = 0;
++    };
++
+     namespace detail {
+         namespace ui {
+             // A LayerStack identifies a Z-ordered group of layers. A layer can only be associated to a single
+@@ -252,6 +265,12 @@
+             void *(*SurfaceComposerClient__Transaction__Reparent)(void *thiz, StrongPointer<void> &surfaceControl, StrongPointer<void> &newParentHandle) = nullptr;
+             void *(*SurfaceComposerClient__Transaction__SetMatrix)(void *thiz, StrongPointer<void> &surfaceControl, float dsdx, float dtdx, float dtdy, float dsdy) = nullptr;
+             void *(*SurfaceComposerClient__Transaction__SetPosition)(void *thiz, StrongPointer<void> &surfaceControl, float x, float y) = nullptr;
++            void *(*SurfaceComposerClient__Transaction__SetAlpha)(void *thiz, StrongPointer<void> &surfaceControl, float alpha) = nullptr;
++            void *(*SurfaceComposerClient__Transaction__SetCrop)(void *thiz, StrongPointer<void> &surfaceControl, const ui::Rect &crop) = nullptr;
++            void *(*SurfaceComposerClient__Transaction__SetCornerRadius)(void *thiz, StrongPointer<void> &surfaceControl, float cornerRadius) = nullptr;
++            void *(*SurfaceComposerClient__Transaction__SetBackgroundBlurRadius)(void *thiz, StrongPointer<void> &surfaceControl, int32_t blurRadius) = nullptr;
++            void *(*SurfaceComposerClient__Transaction__SetBlurRegions)(void *thiz, StrongPointer<void> &surfaceControl, const std::vector<BlurRegion> &regions) = nullptr;
++            void *(*SurfaceComposerClient__Transaction__SetFlags)(void *thiz, StrongPointer<void> &surfaceControl, uint32_t flags, uint32_t mask) = nullptr;
+             int32_t (*SurfaceComposerClient__Transaction__Apply)(void *thiz, bool synchronous, bool oneWay) = nullptr;
+ 
+             int32_t (*SurfaceControl__Validate)(void *thiz) = nullptr;
+@@ -399,9 +418,24 @@
+                 if (5 <= systemVersion) {
+                     ResolveMethod(SurfaceComposerClient__Transaction, SetPosition, libgui, "_ZN7android21SurfaceComposerClient11Transaction11setPositionERKNS_2spINS_14SurfaceControlEEEff");
+                 }
+-                if (13 <= systemVersion) {
+-                    ResolveMethod(SurfaceComposerClient__Transaction, SetLayerStack, libgui, "_ZN7android21SurfaceComposerClient11Transaction13setLayerStackERKNS_2spINS_14SurfaceControlEEENS_2ui10LayerStackE");
++                if (9 <= systemVersion) {
++                    ResolveMethod(SurfaceComposerClient__Transaction, SetAlpha, libgui, "_ZN7android21SurfaceComposerClient11Transaction8setAlphaERKNS_2spINS_14SurfaceControlEEEf");
++                    ResolveMethod(SurfaceComposerClient__Transaction, SetCrop, libgui, "_ZN7android21SurfaceComposerClient11Transaction7setCropERKNS_2spINS_14SurfaceControlEEERKNS_4RectE");
++                }
++                if (12 <= systemVersion) {
++                    ResolveMethod(SurfaceComposerClient__Transaction, SetCornerRadius, libgui, "_ZN7android21SurfaceComposerClient11Transaction15setCornerRadiusERKNS_2spINS_14SurfaceControlEEEf");
+                 }
++                if (12 <= systemVersion) {
++                    ResolveMethod(SurfaceComposerClient__Transaction, SetBackgroundBlurRadius, libgui, "_ZN7android21SurfaceComposerClient11Transaction23setBackgroundBlurRadiusERKNS_2spINS_14SurfaceControlEEEi");
++                    ResolveMethod(SurfaceComposerClient__Transaction, SetBlurRegions, libgui, "_ZN7android21SurfaceComposerClient11Transaction14setBlurRegionsERKNS_2spINS_14SurfaceControlEEERKNSt6__ndk16vectorINS_10BlurRegionENS7_9allocatorIS9_EEEE");
++                }
++ if (13 <= systemVersion) {
++                     ResolveMethod(SurfaceComposerClient__Transaction, SetLayerStack, libgui, "_ZN7android21SurfaceComposerClient11Transaction13setLayerStackERKNS_2spINS_14SurfaceControlEEENS_2ui10LayerStackE");
++                 }
++                 if (12 <= systemVersion) {
++                     // setFlags(SurfaceControl&, uint32_t flags, uint32_t mask) - for dynamic secure flag toggling
++                     ResolveMethod(SurfaceComposerClient__Transaction, SetFlags, libgui, "_ZN7android21SurfaceComposerClient11Transaction9setFlagsERKNS_2spINS_14SurfaceControlEEEjj");
++                 }
+                 
+                 // Transaction Apply method - version specific selection
+                 if (9 <= systemVersion && 12 >= systemVersion) {
+@@ -587,6 +621,45 @@
+                 Functionals::GetInstance().SurfaceComposerClient__Transaction__SetPosition(data, surfaceControl, x, y);
+             }
+ 
++            void *SetAlpha(StrongPointer<void> &surfaceControl, float alpha) {
++                if (Functionals::GetInstance().SurfaceComposerClient__Transaction__SetAlpha == nullptr)
++                    return nullptr;
++
++                return Functionals::GetInstance().SurfaceComposerClient__Transaction__SetAlpha(data, surfaceControl, alpha);
++            }
++
++            void *SetCrop(StrongPointer<void> &surfaceControl, const ui::Rect &crop) {
++                if (Functionals::GetInstance().SurfaceComposerClient__Transaction__SetCrop == nullptr)
++                    return nullptr;
++
++                return Functionals::GetInstance().SurfaceComposerClient__Transaction__SetCrop(data, surfaceControl, crop);
++            }
++
++            void *SetCornerRadius(StrongPointer<void> &surfaceControl, float cornerRadius) {
++                if (Functionals::GetInstance().SurfaceComposerClient__Transaction__SetCornerRadius == nullptr)
++                    return nullptr;
++
++                return Functionals::GetInstance().SurfaceComposerClient__Transaction__SetCornerRadius(data, surfaceControl, cornerRadius);
++            }
++
++            void *SetBackgroundBlurRadius(StrongPointer<void> &surfaceControl, int32_t blurRadius) {
++                if (Functionals::GetInstance().SurfaceComposerClient__Transaction__SetBackgroundBlurRadius == nullptr)
++                    return nullptr;
++
++                return Functionals::GetInstance().SurfaceComposerClient__Transaction__SetBackgroundBlurRadius(data, surfaceControl, blurRadius);
++            }
++
++            void *SetBlurRegions(StrongPointer<void> &surfaceControl, const std::vector<BlurRegion> &regions) {
++                if (Functionals::GetInstance().SurfaceComposerClient__Transaction__SetBlurRegions == nullptr)
++                    return nullptr;
++
++                return Functionals::GetInstance().SurfaceComposerClient__Transaction__SetBlurRegions(data, surfaceControl, regions);
++            }
++
++            void SetFlags(StrongPointer<void> &surfaceControl, uint32_t flags, uint32_t mask) {
++                Functionals::GetInstance().SurfaceComposerClient__Transaction__SetFlags(data, surfaceControl, flags, mask);
++            }
++
+             int32_t Apply(bool synchronous, bool oneWay) {
+                 if (12 >= Functionals::GetInstance().systemVersion)
+                     return reinterpret_cast<int32_t (*)(void *, bool)>(Functionals::GetInstance().SurfaceComposerClient__Transaction__Apply)(data, synchronous);
+@@ -742,6 +815,9 @@
+                     static SurfaceComposerClientTransaction transaction;
+                     transaction.SetTrustedOverlay(result, true);
+                     transaction.SetLayer(result, INT_MAX);
++                    if (Functionals::GetInstance().SurfaceComposerClient__Transaction__SetLayerStack != nullptr) {
++                        transaction.SetLayerStack(result, 0);
++                    }
+                     auto applyResult = transaction.Apply(false, true);
+                 } else if (8 >= systemVersion) {
+                     // Android 8 and below: Use global transaction to set layer
+@@ -1106,6 +1182,32 @@
+             return nativeWindow;
+         }
+ 
++        static void ToggleSecureFlag(ANativeWindow *nativeWindow, bool isSecure) {
++            std::lock_guard<std::recursive_mutex> stateLock(GetSurfaceStateMutex());
++            auto it = m_cachedSurfaceControl.find(nativeWindow);
++            if (it == m_cachedSurfaceControl.end())
++                return;
++
++            const auto &functionals = detail::Functionals::GetInstance();
++            if (functionals.SurfaceComposerClient__Transaction__SetFlags == nullptr) {
++                SURFACE_LOG_ERROR("SetFlags method not resolved, cannot toggle secure flag dynamically.");
++                return;
++            }
++            
++            SURFACE_LOG_INFO("Toggling Secure Flag to: %s", isSecure ? "true" : "false");
++            
++            // ON sets 0x40 (eSkipScreenshot); OFF clears BOTH 0x40 (eSkipScreenshot) and 0x80 (eSecure)
++            uint32_t flagValue = isSecure ? 0x40 : 0x0;
++            uint32_t flagMask  = isSecure ? 0x40 : (0x40 | 0x80);
++
++            static detail::SurfaceComposerClientTransaction transaction;
++            detail::StrongPointer<void> spControl;
++            spControl.pointer = it->second.data;
++            
++            transaction.SetFlags(spControl, flagValue, flagMask);
++            transaction.Apply(false, true);
++        }
++
+         static void Destroy(ANativeWindow *nativeWindow) {
+             std::lock_guard<std::recursive_mutex> stateLock(GetSurfaceStateMutex());
+             auto it = m_cachedSurfaceControl.find(nativeWindow);
+@@ -1125,6 +1227,143 @@
+             }
+         }
+ 
++        // Set blur regions for the window (Android 12+). Each region can have its own blur radius,
++        // corner radii, alpha and bounds. Returns false on unsupported systems or invalid window.
++        static bool SetBlurRegions(ANativeWindow *nativeWindow, const std::vector<BlurRegion>& regions) {
++            std::lock_guard<std::recursive_mutex> stateLock(GetSurfaceStateMutex());
++            if (nativeWindow == nullptr)
++                return false;
++
++            if (detail::Functionals::GetInstance().systemVersion < 12 ||
++                detail::Functionals::GetInstance().SurfaceComposerClient__Transaction__SetBlurRegions == nullptr)
++                return false;
++
++            auto it = m_cachedSurfaceControl.find(nativeWindow);
++            if (it == m_cachedSurfaceControl.end() || it->second.data == nullptr)
++                return false;
++
++            detail::StrongPointer<void> surfacePtr{it->second.data};
++            detail::SurfaceComposerClientTransaction transaction;
++            transaction.SetBlurRegions(surfacePtr, regions);
++            return transaction.Apply(false, true) == 0;
++        }
++
++        // Set background blur radius for the whole window (Android 12+).
++        static bool SetBackgroundBlurRadius(ANativeWindow *nativeWindow, int32_t blurRadius) {
++            std::lock_guard<std::recursive_mutex> stateLock(GetSurfaceStateMutex());
++            if (nativeWindow == nullptr)
++                return false;
++
++            if (detail::Functionals::GetInstance().systemVersion < 12 ||
++                detail::Functionals::GetInstance().SurfaceComposerClient__Transaction__SetBackgroundBlurRadius == nullptr)
++                return false;
++
++            auto it = m_cachedSurfaceControl.find(nativeWindow);
++            if (it == m_cachedSurfaceControl.end() || it->second.data == nullptr)
++                return false;
++
++            detail::StrongPointer<void> surfacePtr{it->second.data};
++            detail::SurfaceComposerClientTransaction transaction;
++            transaction.SetBackgroundBlurRadius(surfacePtr, blurRadius);
++            return transaction.Apply(false, true) == 0;
++        }
++
++        // Set global alpha of the window (Android 9+).
++        static bool SetAlpha(ANativeWindow *nativeWindow, float alpha) {
++            std::lock_guard<std::recursive_mutex> stateLock(GetSurfaceStateMutex());
++            if (nativeWindow == nullptr)
++                return false;
++
++            if (detail::Functionals::GetInstance().SurfaceComposerClient__Transaction__SetAlpha == nullptr)
++                return false;
++
++            auto it = m_cachedSurfaceControl.find(nativeWindow);
++            if (it == m_cachedSurfaceControl.end() || it->second.data == nullptr)
++                return false;
++
++            detail::StrongPointer<void> surfacePtr{it->second.data};
++            detail::SurfaceComposerClientTransaction transaction;
++            transaction.SetAlpha(surfacePtr, alpha);
++            return transaction.Apply(false, true) == 0;
++        }
++
++        // Crop the window content to the given bounds (Android 9+).
++        static bool SetCrop(ANativeWindow *nativeWindow, int32_t left, int32_t top, int32_t right, int32_t bottom) {
++            std::lock_guard<std::recursive_mutex> stateLock(GetSurfaceStateMutex());
++            if (nativeWindow == nullptr)
++                return false;
++
++            if (detail::Functionals::GetInstance().SurfaceComposerClient__Transaction__SetCrop == nullptr)
++                return false;
++
++            auto it = m_cachedSurfaceControl.find(nativeWindow);
++            if (it == m_cachedSurfaceControl.end() || it->second.data == nullptr)
++                return false;
++
++            detail::ui::Rect crop{left, top, right, bottom};
++            detail::StrongPointer<void> surfacePtr{it->second.data};
++            detail::SurfaceComposerClientTransaction transaction;
++            transaction.SetCrop(surfacePtr, crop);
++            return transaction.Apply(false, true) == 0;
++        }
++
++        // Set corner radius of the window (Android 12+).
++        static bool SetCornerRadius(ANativeWindow *nativeWindow, float cornerRadius) {
++            std::lock_guard<std::recursive_mutex> stateLock(GetSurfaceStateMutex());
++            if (nativeWindow == nullptr)
++                return false;
++
++            if (detail::Functionals::GetInstance().SurfaceComposerClient__Transaction__SetCornerRadius == nullptr)
++                return false;
++
++            auto it = m_cachedSurfaceControl.find(nativeWindow);
++            if (it == m_cachedSurfaceControl.end() || it->second.data == nullptr)
++                return false;
++
++            detail::StrongPointer<void> surfacePtr{it->second.data};
++            detail::SurfaceComposerClientTransaction transaction;
++            transaction.SetCornerRadius(surfacePtr, cornerRadius);
++            return transaction.Apply(false, true) == 0;
++        }
++
++        // Set layer z-order of the window (Android 9+).
++        static bool SetLayer(ANativeWindow *nativeWindow, int32_t z) {
++            std::lock_guard<std::recursive_mutex> stateLock(GetSurfaceStateMutex());
++            if (nativeWindow == nullptr)
++                return false;
++
++            if (detail::Functionals::GetInstance().SurfaceComposerClient__Transaction__SetLayer == nullptr)
++                return false;
++
++            auto it = m_cachedSurfaceControl.find(nativeWindow);
++            if (it == m_cachedSurfaceControl.end() || it->second.data == nullptr)
++                return false;
++
++            detail::StrongPointer<void> surfacePtr{it->second.data};
++            detail::SurfaceComposerClientTransaction transaction;
++            transaction.SetLayer(surfacePtr, z);
++            return transaction.Apply(false, true) == 0;
++        }
++
++        // Set position of the window (Android 5+).
++        static bool SetPosition(ANativeWindow *nativeWindow, float x, float y) {
++            std::lock_guard<std::recursive_mutex> stateLock(GetSurfaceStateMutex());
++            if (nativeWindow == nullptr)
++                return false;
++
++            if (detail::Functionals::GetInstance().SurfaceComposerClient__Transaction__SetPosition == nullptr)
++                return false;
++
++            auto it = m_cachedSurfaceControl.find(nativeWindow);
++            if (it == m_cachedSurfaceControl.end() || it->second.data == nullptr)
++                return false;
++
++            detail::StrongPointer<void> surfacePtr{it->second.data};
++            detail::SurfaceComposerClientTransaction transaction;
++            transaction.SetPosition(surfacePtr, x, y);
++            return transaction.Apply(false, true) == 0;
++        }
++
+         // Handle multi-display mirroring, this is the key feature for solving permission issues
+         static void ProcessMirrorDisplay(bool forceRun = false) {
+             std::lock_guard<std::recursive_mutex> stateLock(GetSurfaceStateMutex());
+@@ -1502,4 +1741,4 @@
+ 
+ #undef ResolveMethod
+ 
+-#endif // !A_NATIVE_WINDOW_CREATOR_H
++#endif // !A_NATIVE_WINDOW_CREATOR_H
+\ No newline at end of file
