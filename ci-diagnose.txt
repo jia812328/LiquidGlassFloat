@@ -1,31 +1,0 @@
-job.status=success
-shots=success fetchzip=success mkrel=success
-=== curl.log
-  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
-                                 Dload  Upload  Total   Spent   Left   Speed
-  0      0   0      0   0      0      0      0                              0100      2 100      2   0      0      4      0                              0100      2 100      2   0      0      4      0                              0
-  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0           00:01              0100  3.20M 100  3.20M   0      0  1.60M      0   00:01   00:01          2.07M100  3.20M 100  3.20M   0      0  1.60M      0   00:01   00:01          2.07M100  3.20M 100  3.20M   0      0  1.60M      0   00:01   00:01          2.07M
--rw-r--r-- 1 runner runner 3361359 Dec 25 12:15 ./LiquidGlassFloat-v6.0-full-source.zip
-=== gh.log
-gh version 2.107.0 (2026-12-10)
-https://github.com/cli/cli/releases/tag/v2.107.0
-release exists, uploading only
-=== ls
-total 3356
-drwxr-xr-x 7 runner runner    4096 Dec 25 12:15 .
-drwxr-xr-x 3 runner runner    4096 Dec 25 12:15 ..
-drwxr-xr-x 7 runner runner    4096 Dec 25 12:15 .git
-drwxr-xr-x 3 runner runner    4096 Dec 25 12:15 .github
--rw-r--r-- 1 runner runner     965 Dec 25 12:15 .gitignore
--rw-r--r-- 1 runner runner    1066 Dec 25 12:15 LICENSE
--rw-r--r-- 1 runner runner 3361359 Dec 25 12:15 LiquidGlassFloat-v6.0-full-source.zip
--rw-r--r-- 1 runner runner    9587 Dec 25 12:15 README.md
--rw-r--r-- 1 runner runner     106 Dec 25 12:15 SHA256SUMS.txt
--rw-r--r-- 1 runner runner    2481 Dec 25 12:15 THIRD_PARTY_NOTICES.md
-drwxr-xr-x 3 runner runner    4096 Dec 25 12:15 android
--rw-r--r-- 1 runner runner    1077 Dec 25 12:15 ci-diagnose.txt
--rw-r--r-- 1 runner runner     870 Dec 25 12:15 curl.log
-drwxr-xr-x 3 runner runner    4096 Dec 25 12:15 docs
--rw-r--r-- 1 runner runner     112 Dec 25 12:15 gh.log
-drwxr-xr-x 5 runner runner    4096 Dec 25 12:15 native
--rw-r--r-- 1 runner runner     707 Dec 25 12:15 release-notes.md
