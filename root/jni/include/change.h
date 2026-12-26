@@ -1,0 +1,1 @@
+extern TextureInfo my_picture;//加载纹理变量的定义，mian.cpp里面有初始化，draw_Gui.cpp里面是应用内容。
