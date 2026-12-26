@@ -1,0 +1,90 @@
+name: update-to-3d
+
+on:
+  push:
+    paths:
+      - .github/workflows/update-to-3d.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download and restructure new source
+        run: |
+          set -euo pipefail
+          curl -fSL --retry 3 --retry-all-errors -A "Mozilla/5.0" -o /tmp/new_src.zip "https://aka.doubaocdn.com/s/scUPV3H7uq"
+          rm -rf /tmp/new_src && mkdir -p /tmp/new_src && unzip -q /tmp/new_src.zip -d /tmp/new_src
+          P="/tmp/new_src/AKUN-LiquidGlass-3D-FloatingMenu"
+          ls "$P"
+          git rm -r -q --ignore-unmatch native android THIRD_PARTY_NOTICES.md docs/ARCHITECTURE.md docs/CHANGELOG.md README.md LICENSE .gitignore
+          rm -rf native android docs/ARCHITECTURE.md docs/CHANGELOG.md THIRD_PARTY_NOTICES.md
+          cp -r "$P/root版本" ./root
+          cp -r "$P/免root版本" ./noroot
+          cp "$P/README.md" "$P/LICENSE" "$P/.gitignore" ./
+          rm -rf root/jni/include/TheGame noroot/jni/include/TheGame root/jni/include/animation noroot/jni/include/animation
+          rm -f root/jni/include/fonts/zh_Font.h noroot/jni/include/fonts/zh_Font.h \
+                root/jni/include/picture/Picture_1.h noroot/jni/include/picture/Picture_1.h \
+                root/jni/src/compile_commands.json noroot/jni/src/compile_commands.json
+          sed -i '/include\/TheGame/d' root/jni/Android.mk
+          echo "added files: $(git ls-files --others --exclude-standard | wc -l)"
+          du -sh root noroot
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "feat: 更新为 3D 悬浮窗双版本源码（Root v6.8 + 免 Root v4.4）"
+          git push
+
+      - name: Create Release v6.8
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl -fSL --retry 3 --retry-all-errors -A "Mozilla/5.0" -o "AKUN-LiquidGlass-3D-FloatingMenu-v6.8.zip" "https://aka.doubaocdn.com/s/scUPV3H7uq"
+          sha256sum AKUN-LiquidGlass-3D-FloatingMenu-v6.8.zip > SHA256SUMS.txt
+          cat > notes.md <<'EOF'
+          ## LiquidGlass 3D 悬浮窗 v6.8（Root）+ v4.4（免 Root）
+
+          基于 Android NDK (GLES3) + Dear ImGui + LiquidGlass-Cpp 的液态玻璃 3D 悬浮菜单，同时包含 Root 版与免 Root 版两套完整源码。
+
+          ### 资产
+          - `AKUN-LiquidGlass-3D-FloatingMenu-v6.8.zip`：开源源码包（含 root版本/ 与 免root版本/ 两套原始源码，以及字体/头像头文件、ImGui 与 LiquidGlass-Cpp 源码）
+          - `SHA256SUMS.txt`：校验值
+
+          ### 两个版本
+          | 项目 | 免 Root 版 | Root 版 |
+          | --- | --- | --- |
+          | 版本 | v4.4（versionCode 26） | v6.8（versionCode 42） |
+          | 包名 | com.yuanbao.imguitpl.noroot | com.yuanbao.imguitpl |
+          | 渲染方式 | 单窗口 TextureView + libakun_imgui.so | 原生 SurfaceControl + imgui-test.sh |
+          | 默认背景 | 双独立 FBO 高斯模糊 | 实时手机屏幕模糊 |
+          | 陀螺仪 | SensorManager | NDK ASensorManager（100Hz） |
+
+          ### 说明
+          - 仓库内目录：`root/`、`noroot/`（与 zip 里的 root版本/免root版本 内容一致，仅剔除未引用的 zh_Font.h、Picture_1.h、.bak、compile_commands.json 与 TheGame 占位文件）
+          - 本仓库不包含任何私钥签名文件与预编译产物，需在本地生成签名后自行打包
+          - 编译环境：Android NDK r26d、Build-Tools 34/35、SDK Platform 35、JDK 11+
+          EOF
+          gh release create v6.8 --repo "${GITHUB_REPOSITORY}" --title "v6.8 · LiquidGlass 3D 悬浮窗（Root v6.8 + 免 Root v4.4）" --notes-file notes.md --latest "AKUN-LiquidGlass-3D-FloatingMenu-v6.8.zip#AKUN LiquidGlass 3D 悬浮窗 开源源码包（Root v6.8 + 免 Root v4.4）" SHA256SUMS.txt
+
+      - name: Report failure
+        if: failure()
+        run: |
+          {
+            echo "FAILED at $(date -u)"
+            echo "job.status=${{ job.status }}"
+            git status --short | head -30
+          } > ci-status.txt
+          git add ci-status.txt 2>/dev/null || true
+          git commit -m "chore(ci): 更新失败状态" 2>/dev/null || true
+          git push 2>/dev/null || true
