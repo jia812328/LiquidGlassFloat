@@ -2,6 +2,20 @@
 
 基于 **Android NDK (GLES3) + Dear ImGui + LiquidGlass-Cpp** 打造的液态玻璃 3D 悬浮菜单，同时提供 **免 Root 版 (`v4.4`)** 与 **Root 版 (`v6.8`)** 两套完整源码，支持灵动岛胶囊、双通道高斯模糊、iOS 26 空间 3D 视差背景、离屏 FBO 整板真 3D 透视与硬件陀螺仪联动。
 
+## 效果
+
+| 外观页 · 底部横栏导航 | 外观页 · 侧边竖栏导航 |
+|---|---|
+| ![底部横栏导航](docs/screenshots/01-bottom-tab.webp) | ![侧边竖栏导航](docs/screenshots/02-side-rail.webp) |
+
+> 实机截屏（横屏，Root 版 v6.0 时期的界面，供参考整体布局）：顶部常驻灵动岛胶囊、液态玻璃设置面板、底部 / 侧边液态玻璃 Tab 导航，面板背后是系统级高斯模糊。v6.8 3D 版在此基础上新增了 3D 悬浮窗、三卡背景选择器、3D 自动复原等能力。
+
+## 下载
+
+- **最新版完整源码包**：[Releases · v6.8](https://github.com/jia812328/LiquidGlassFloat/releases/tag/v6.8) → `AKUN-LiquidGlass-3D-FloatingMenu-v6.8.zip`（原包，含 `root版本/` 与 `免root版本/`）
+- 直接克隆仓库：`git clone https://github.com/jia812328/LiquidGlassFloat.git`
+- 历史版本：[v6.0](https://github.com/jia812328/LiquidGlassFloat/releases/tag/v6.0) 是上一代 2D 模板悬浮窗（`native/` + `android/` 结构，已从 `main` 移除，可在该 tag 查看）
+
 ## 版本对比
 
 | 项目 | 免 Root 版 (`noroot/`) | Root 版 (`root/`) |
@@ -30,14 +44,14 @@
 ## 目录结构
 
 ```text
-AKUN-LiquidGlass-3D-FloatingMenu/
-├── README.md
-├── LICENSE
-├── .gitignore
+LiquidGlassFloat/
+├── README.md / LICENSE / THIRD_PARTY_NOTICES.md / .gitignore
+├── docs/screenshots/       # 实机示例截图
 ├── noroot/                 # 免 Root 版完整源码 (Java + JNI)
 │   ├── AndroidManifest.xml
+│   ├── assets/             # 背景图 bg_portrait.jpg / bg_landscape.jpg
 │   ├── res/
-│   ├── src/
+│   ├── src/                # FloatService / MainActivity / NativeBridge
 │   └── jni/
 │       ├── Android.mk
 │       ├── Application.mk
@@ -81,7 +95,16 @@ cp root/libs/arm64-v8a/imgui-test.sh root/app/src/main/assets/imgui-test.sh
 #   --version-code 42 --version-name 6.8 --min-sdk-version 21 --target-sdk-version 26
 ```
 
+## 仓库整理说明
+
+- 仓库内 `root/`、`noroot/` 与源码包里的 `root版本/`、`免root版本/` 内容一致，只做了重命名与去冗余：
+  - 删除两个版本中均未被引用的生成头文件 `fonts/zh_Font.h`、`picture/Picture_1.h`（各约 8.7MB / 4.1MB）；
+  - 删除备份与编辑器产物 `animation.h.bak`、`compile_commands.json`、空占位 `include/TheGame/` 及未被引用的 `animation/`；
+  - `root/jni/Android.mk` 同步去掉已不存在的 `include/TheGame` 头文件路径。
+- 字体（`字体_glass.h`）、头像（`avatar.h`）、背景（`menu_bg_data.h`、`bg_*.jpg`）、Dear ImGui、LiquidGlass-Cpp 均已随仓库提供，克隆后可直接 `ndk-build`。
+
 ## 开源说明
 
 - 本仓库**不包含任何私钥签名文件（`.keystore` / `.jks`）与预编译产物**，请在本地自行生成签名文件后打包。
 - 本项目仅包含悬浮窗界面与 3D 渲染框架演示，不包含任何游戏内存或作弊相关代码。
+- 第三方组件（Dear ImGui、stb_image、LiquidGlass-Cpp、AndroidLiquidGlass 等）的许可与来源见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
